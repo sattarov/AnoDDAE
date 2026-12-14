@@ -60,6 +60,8 @@ Run an experiment:
 uv run python run.py --config src/config.yaml
 ```
 
+The default config (`src/config.yaml`) uses the bundled notebook dataset (`notebook/17_InternetAds.npz`), so no ADBench download is required. To run against other datasets, change `data.name` to any `.npz` file in `ad_bench/` (you'll need to download ADBench datasets separately).
+
 Try the interactive demo:
 
 ```bash

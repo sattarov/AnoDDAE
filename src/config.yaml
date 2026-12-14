@@ -8,8 +8,8 @@ train:
   batch_size: 64
 
 data:
-  name: 17_InternetAds.npz
-  path: ad_bench
+  name: notebook/17_InternetAds.npz
+  path: .
   normalize: true
 
 model:
