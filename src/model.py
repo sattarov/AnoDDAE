@@ -185,7 +185,8 @@ class DiffusionScheduler:
             torch.Tensor: Beta values of shape (timesteps,), all in (0, 1).
         """
         steps = torch.arange(timesteps + 1, dtype=torch.float32)
-        f = lambda t: torch.cos((t / timesteps + s) / (1 + s) * torch.pi / 2) ** 2
+        def f(t):
+            return torch.cos((t / timesteps + s) / (1 + s) * torch.pi / 2) ** 2
         alphas_cumprod = f(steps) / f(torch.zeros(1))
         betas = 1.0 - alphas_cumprod[1:] / alphas_cumprod[:-1]
         return betas.clamp(min=1e-5, max=0.999)
@@ -395,7 +396,7 @@ class ContrastiveEncoder(nn.Module):
             prev_dim = hidden_dim
         layers.append(nn.Linear(prev_dim, output_dim))
         self.encoder = nn.Sequential(*layers)
-    
+
     def forward(self, x):
         return self.encoder(x)
 

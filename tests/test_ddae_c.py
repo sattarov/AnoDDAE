@@ -1,6 +1,5 @@
 """Tests for DDAE-C model variant."""
 import numpy as np
-import pytest
 import torch
 
 from src.model_ddae_c import DDAE_C

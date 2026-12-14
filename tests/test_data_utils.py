@@ -62,7 +62,8 @@ def test_load_data_reads_npz(tmp_path):
 def test_evaluate_metrics_keys_and_range():
     rng = np.random.RandomState(0)
     scores = rng.rand(100)
-    labels = np.zeros(100); labels[:20] = 1
+    labels = np.zeros(100)
+    labels[:20] = 1
     res = evaluate_anomaly_detection(scores, labels)
     assert set(res) == {"AP", "PR-AUC", "ROC-AUC"}
     for v in res.values():
