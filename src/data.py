@@ -1,6 +1,7 @@
 import os
-import glob
+
 import numpy as np
+
 
 def load_data(data_dir, dataset_name):
     """
@@ -13,7 +14,7 @@ def load_data(data_dir, dataset_name):
         datasets_dict (dict): Dictionary mapping dataset names to (X, y) tuples.
     """
     data = np.load(os.path.join(data_dir, dataset_name), allow_pickle=True)
-       
+
     X, y = data['X'], data['y']
     # dataset_name = dataset_name.replace('.npz', '')
     return X, y

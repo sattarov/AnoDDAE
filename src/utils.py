@@ -3,31 +3,43 @@ Utility functions for anomaly detection tasks.
 This module provides functions for evaluating anomaly detection performance,
 setting random seeds for reproducibility, getting the device for PyTorch operations,
 and normalizing data.
-""" 
+"""
 import random
+
 import numpy as np
 import torch
-from sklearn.metrics import average_precision_score, roc_auc_score, precision_recall_curve, auc
+from sklearn.metrics import auc, average_precision_score, precision_recall_curve, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
 
 def evaluate_anomaly_detection(scores, labels):
     """
-    Evaluate anomaly detection performance using average precision (AP) and ROC-AUC.
+    Evaluate anomaly detection performance.
+
+    Two PR-style metrics are reported because they differ and the paper does not
+    state which it uses:
+
+    - ``PR-AUC``: trapezoidal ``auc(recall, precision)``, matching the notebooks.
+    - ``AP``: ``average_precision_score``, the standard ADBench / DTE "AUC-PR"
+      figure, typically higher than the trapezoidal estimate.
+    - ``ROC-AUC``: ``roc_auc_score``.
 
     Args:
-        scores (numpy.ndarray): Anomaly scores for the data points.
-        labels (numpy.ndarray): True labels for the data points (0 for normal, 1 for anomalies).
+        scores: Anomaly scores for the data points (array-like).
+        labels: True labels (0 = normal, 1 = anomaly) (array-like).
 
     Returns:
-        dict: Dictionary containing AP and ROC-AUC scores.
+        dict: ``{"AP", "PR-AUC", "ROC-AUC"}``.
     """
+    labels = np.asarray(labels).ravel()
+    scores = np.asarray(scores).ravel()
+
     ap = average_precision_score(labels, scores)
     roc_auc = roc_auc_score(labels, scores)
     precision, recall, _ = precision_recall_curve(labels, scores)
     pr_auc = auc(recall, precision)
 
-    return {"AP": ap, "ROC-AUC": roc_auc, "PR-AUC": pr_auc}
+    return {"AP": ap, "PR-AUC": pr_auc, "ROC-AUC": roc_auc}
 
 def set_seed(seed):
     """
@@ -35,6 +47,11 @@ def set_seed(seed):
 
     Args:
         seed (int): The seed value to use.
+
+    Note:
+        Full determinism also requires seeding components that draw their own
+        randomness (e.g. ``DataLoader`` shuffling). ``DDAE`` handles this through
+        its own ``seed`` argument.
     """
     random.seed(seed)
     np.random.seed(seed)
@@ -53,30 +70,43 @@ def get_device():
     """
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-def normalize_data(X):
+def normalize_data(X, fit_on=None):
     """
-    Normalize the data to have zero mean and unit variance.
+    Normalize the data to zero mean and unit variance.
+
     Args:
         X (numpy.ndarray): Input data to normalize.
+        fit_on (numpy.ndarray, optional): Data used to fit the scaler. When provided,
+            the scaler is fit on ``fit_on`` (e.g. the training split) and applied to
+            ``X``, which avoids fitting normalization statistics on held-out data.
+
     Returns:
         numpy.ndarray: Normalized data.
     """
     scaler = StandardScaler()
-    X_normalized = scaler.fit_transform(X)
-    return X_normalized
+    fit_on = X if fit_on is None else fit_on
+    scaler.fit(fit_on)
+    return scaler.transform(X)
 
-def get_batch_size(dataset_size):
+def get_batch_size(dataset_size, requested_batch_size=None, target_fraction=0.1):
     """
-    Get the effective batch size based on the dataset size and specified batch size.
+    Resolve an effective batch size as the nearest power of two to
+    ``dataset_size * target_fraction``.
 
     Args:
-        batch_size (int): The specified batch size.
-        dataset_size (int): The total number of samples in the dataset.
+        dataset_size (int): Number of samples in the dataset.
+        requested_batch_size (int, optional): Desired batch size. When provided it
+            takes precedence over the dataset-derived target, so an explicit config
+            value is honoured instead of being silently overwritten.
+        target_fraction (float): Target used when ``requested_batch_size`` is None.
 
     Returns:
-        int: The effective batch size.
-    """ 
-    # update the batch size to the closest power of 2
-    batch_sizes = [2**i for i in range(3, 14)]
-    batch_size = min(batch_sizes, key=lambda x: abs(x - dataset_size//10))
-    return batch_size
+        int: Effective batch size, a power of two in [8, 8192].
+    """
+    batch_sizes = [2**i for i in range(3, 14)]  # 8 .. 8192
+    target = (
+        requested_batch_size
+        if requested_batch_size is not None
+        else dataset_size * target_fraction
+    )
+    return min(batch_sizes, key=lambda x: abs(x - target))

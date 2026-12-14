@@ -1,0 +1,42 @@
+[project]
+name = "anoddae"
+version = "0.1.0"
+description = "Diffusion-Scheduled Denoising Autoencoders (DDAE) for anomaly detection in tabular data"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.2.6",
+    "pandas>=2.2.3",
+    "scikit-learn>=1.6.1",
+    "scipy>=1.15.3",
+    "torch>=2.7.0",
+    "pyyaml>=6.0.2",
+    "matplotlib>=3.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "jupyter>=1.1.0",
+    "nbconvert>=7.16.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "UP", "B"]
+ignore = ["E501"]
