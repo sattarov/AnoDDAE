@@ -372,4 +372,30 @@ class DDAE:
                         anomaly_scores[i:j] += torch.norm(x_batch - x_0_hat, dim=1)
 
         return anomaly_scores.numpy()
+        return anomaly_scores.numpy()
+
+
+class ContrastiveEncoder(nn.Module):
+    """Encoder network for contrastive learning in DDAE-C variant."""
+    def __init__(self, input_dim, hidden_dims=None, output_dim=32, activation='lrelu'):
+        super().__init__()
+        hidden_dims = hidden_dims if hidden_dims is not None else [64, 64]
+        layers = []
+        prev_dim = input_dim
+        for hidden_dim in hidden_dims:
+            layers.append(nn.Linear(prev_dim, hidden_dim))
+            if activation == 'relu':
+                layers.append(nn.ReLU())
+            elif activation == 'sigmoid':
+                layers.append(nn.Sigmoid())
+            elif activation == 'tanh':
+                layers.append(nn.Tanh())
+            elif activation == 'lrelu':
+                layers.append(nn.LeakyReLU())
+            prev_dim = hidden_dim
+        layers.append(nn.Linear(prev_dim, output_dim))
+        self.encoder = nn.Sequential(*layers)
+    
+    def forward(self, x):
+        return self.encoder(x)
 

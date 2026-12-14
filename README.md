@@ -139,7 +139,6 @@ Continuous integration runs both on Python 3.11 and 3.12, plus an end-to-end smo
 
 ## Limitations
 
-- **DDAE-C** (the contrastive variant, Eq. 7-8 of the paper) is not included in this repository.
 - The full ADBench evaluation (57 datasets, multiple seeds, mean +/- std) is not part of the repository; `run.py` evaluates one dataset per run.
 - Other baselines (`DDAE-R`, `DDAE-F`, and comparison methods) are not included.
 - No pretrained models are released.
